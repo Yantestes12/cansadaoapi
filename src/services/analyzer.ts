@@ -1,12 +1,14 @@
 import OpenAI from 'openai';
 
-// ATENÇÃO: A chave foi colocada fixa no código a pedido. 
-// Isso é perigoso se o seu repositório no GitHub for PÚBLICO. Se for privado, sem problemas.
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY || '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',
-});
+export async function analyzeCarAd(text: string, base64Images: string[], openAiKey: string | null) {
+  if (!openAiKey) {
+    return { match: false, reason: "Nenhuma chave da OpenAI (openAiKey) foi fornecida no webhook." };
+  }
 
-export async function analyzeCarAd(text: string, base64Images: string[]) {
+  const openai = new OpenAI({
+    apiKey: openAiKey,
+  });
+
   try {
     const messages: any[] = [
       {

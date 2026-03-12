@@ -7,6 +7,7 @@ export default function Home() {
   const [isLoadingText, setIsLoadingText] = useState(false);
   const [isLoadingImg, setIsLoadingImg] = useState(false);
   const [remoteJid, setRemoteJid] = useState("120363386917497674@g.us");
+  const [openAiKey, setOpenAiKey] = useState("");
   const [carText, setCarText] = useState(`Hyundai/Ix35 2016 aut Flex Ipva 2026 pago ✅
 $$$  58.990,00
 Fipe: 75.550,00
@@ -24,12 +25,17 @@ Laudo 100% Aprovado✅`);
   };
 
   const handleSendText = async () => {
+    if(!openAiKey) {
+        alert("Por favor insira sua chave da OpenAI!");
+        return;
+    }
     setIsLoadingText(true);
     addLog(`Enviando Texto para a API...`);
     
     const payload = [{
       body: {
         remoteJid,
+        openAiKey,
         chatInput: carText
       }
     }];
@@ -50,6 +56,10 @@ Laudo 100% Aprovado✅`);
   };
 
   const handleSendImage = () => {
+    if(!openAiKey) {
+        alert("Por favor insira sua chave da OpenAI!");
+        return;
+    }
     if (!fileInputRef.current?.files?.length) {
       alert("Por favor, selecione uma imagem primeiro!");
       return;
@@ -65,6 +75,7 @@ Laudo 100% Aprovado✅`);
       const payload = [{
         body: {
           remoteJid,
+          openAiKey,
           mediaType: "imageMessage",
           base64: base64Data
         }
@@ -95,6 +106,16 @@ Laudo 100% Aprovado✅`);
       <div className="glass-panel">
         <h1>Cansadão Repasse</h1>
         <p className="subtitle">AI Vehicle Verifier Control Panel</p>
+
+        <div className="form-group">
+          <label>Chave da OpenAI (sk-proj...)</label>
+          <input 
+            type="password" 
+            placeholder="Sua chave da API aqui..."
+            value={openAiKey}
+            onChange={(e) => setOpenAiKey(e.target.value)}
+          />
+        </div>
 
         <div className="form-group">
           <label>RemoteJID (Id do Remetente)</label>

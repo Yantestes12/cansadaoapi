@@ -6,23 +6,30 @@ import { analyzeCarAd } from './analyzer';
 const sessions: Record<string, {
   text: string | null;
   images: string[];
+  openAiKey: string | null;
   lastUpdate: number;
   timerId?: ReturnType<typeof setTimeout>;
 }> = {};
 
 const WAIT_TIME_MS = 10000; // 10 segundos de silêncio para consolidar e enviar
 
-export async function processMessage(remoteJid: string, text: string | null, base64Image: string | null) {
+export async function processMessage(remoteJid: string, text: string | null, base64Image: string | null, openAiKey: string | null = null) {
   // Se o grupo não existe, inicializa
   if (!sessions[remoteJid]) {
     sessions[remoteJid] = {
       text: null,
       images: [],
+      openAiKey: null,
       lastUpdate: Date.now()
     };
   }
 
   const session = sessions[remoteJid];
+
+  // Adiciona a chave da API se foi enviada
+  if (openAiKey && !session.openAiKey) {
+    session.openAiKey = openAiKey;
+  }
 
   // Adiciona o texto ou imagem recebidos
   if (text && !session.text) {
@@ -71,7 +78,7 @@ async function handleConsolidatedSession(remoteJid: string) {
   console.log(`[${remoteJid}] Consolidação pronta: 1 texto e ${session.images.length} fotos. Iniciando análise IA...`);
 
   // Chama a IA
-  const result = await analyzeCarAd(session.text, session.images);
+  const result = await analyzeCarAd(session.text, session.images, session.openAiKey);
   
   console.log(`[${remoteJid}] Resultado do Match IA:`, result);
 
