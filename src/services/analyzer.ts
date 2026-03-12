@@ -1,8 +1,9 @@
 import OpenAI from 'openai';
 
-// Inicializa a OpenAI com a chave da variável de ambiente Vercel
+// ATENÇÃO: A chave foi colocada fixa no código a pedido. 
+// Isso é perigoso se o seu repositório no GitHub for PÚBLICO. Se for privado, sem problemas.
 const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
+  apiKey: process.env.OPENAI_API_KEY || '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',
 });
 
 export async function analyzeCarAd(text: string, base64Images: string[]) {
