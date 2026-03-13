@@ -41,7 +41,7 @@ Laudo 100% Aprovado✅`);
     }];
 
     try {
-      const response = await fetch('/api/webhook', {
+      const response = await fetch('/api/receive', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -83,7 +83,7 @@ Laudo 100% Aprovado✅`);
 
       try {
         addLog(`Enviando Imagem (${file.name}) para a API...`);
-        const response = await fetch('/api/webhook', {
+        const response = await fetch('/api/receive', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
