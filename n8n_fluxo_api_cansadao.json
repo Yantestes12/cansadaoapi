@@ -1,0 +1,205 @@
+{
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "e305e5d3-83d2-43bb-8a4e-128c7c223c71",
+      "name": "Webhook do Zap",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        260,
+        340
+      ],
+      "webhookId": "seu_webhook_id_aqui"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://cansadaoapi-sa1o.vercel.app/api/receive",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "remoteJid",
+              "value": "={{ $json.body.remoteJid }}"
+            },
+            {
+              "name": "chatInput",
+              "value": "={{ $json.body.chatInput || '' }}"
+            },
+            {
+              "name": "base64",
+              "value": "={{ $json.body.base64 || '' }}"
+            },
+            {
+              "name": "openAiKey",
+              "value": "={{ $json.body.openAiKey || '' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "db00e8bc-f80e-4739-813c-cc40ae7693fb",
+      "name": "Deposita na Vercel (Receive)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        480,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "921869e5-6b80-4d43-9824-345be0466b0c",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "start_timer",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Primeira Mensagem"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "0ab393b3-e2ef-450f-abb2-bc65471c26b8",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "ignore",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Ignorar (Já tá no timer)"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": 2
+        }
+      },
+      "id": "14ae3f91-628f-43b9-a417-fb2d1f7be0f1",
+      "name": "Avalia Resposta da API",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        700,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "id": "c6237b60-c3ca-49ba-bd10-fd03b87feeed",
+      "name": "Wait (1 Min)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        280
+      ],
+      "webhookId": "f743ab93-113f-4dfd-b6a4-c36148ae11ec"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://cansadaoapi-sa1o.vercel.app/api/process",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "remoteJid",
+              "value": "={{ $('Webhook do Zap').item.json.body.remoteJid }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bb024cf6-ec70-4fdf-9769-122e2edbd160",
+      "name": "Manda Analisar (Process)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1180,
+        280
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook do Zap": {
+      "main": [
+        [
+          {
+            "node": "Deposita na Vercel (Receive)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deposita na Vercel (Receive)": {
+      "main": [
+        [
+          {
+            "node": "Avalia Resposta da API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avalia Resposta da API": {
+      "main": [
+        [
+          {
+            "node": "Wait (1 Min)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Wait (1 Min)": {
+      "main": [
+        [
+          {
+            "node": "Manda Analisar (Process)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
